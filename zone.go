@@ -21,12 +21,14 @@ func (z Zone) Clone() Zone {
 	return copyZone
 }
 func (z Zone) OffsetAt(instant time.Time) time.Duration {
+	// index is the first transition whose At is strictly after instant, so every
+	// transition in [0, index) has already taken effect. The offset currently in
+	// force is therefore the most recent transition that has happened, i.e. the
+	// one at index-1 — including when instant falls after the last transition,
+	// whose offset persists through the final segment of the year.
 	index := sort.Search(len(z.Transitions), func(i int) bool { return z.Transitions[i].At.After(instant) })
 	if index == 0 {
 		return z.BaseOffset
-	}
-	if index == len(z.Transitions) && len(z.Transitions) > 1 {
-		return z.Transitions[index-2].Offset
 	}
 	return z.Transitions[index-1].Offset
 }
