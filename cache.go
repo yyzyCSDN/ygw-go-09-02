@@ -24,6 +24,9 @@ func (c *Cache) Begin(name string) uint64 {
 func (c *Cache) Commit(name string, zone Zone, generation uint64) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if current, ok := c.entries[name]; ok && current.generation > generation {
+		return false
+	}
 	c.entries[name] = cacheEntry{zone: zone.Clone(), generation: generation}
 	return true
 }
