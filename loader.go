@@ -40,9 +40,8 @@ func (l *Loader) Reload(ctx context.Context, name string) (Zone, error) {
 	defer reader.Close()
 	zone, err := ParseZone(resolved, reader)
 	if err != nil {
-		zone = Zone{Name: resolved}
-		l.cache.Commit(resolved, zone, generation)
-		return zone, nil
+		l.metrics.Failure()
+		return Zone{}, err
 	}
 	l.cache.Commit(resolved, zone, generation)
 	l.metrics.Load()
