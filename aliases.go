@@ -17,7 +17,12 @@ func (a *Aliases) Resolve(name string) (string, error) {
 	a.mu.RLock()
 	defer a.mu.RUnlock()
 	current := name
+	visited := make(map[string]struct{})
 	for {
+		if _, exists := visited[current]; exists {
+			return "", ErrAliasCycle
+		}
+		visited[current] = struct{}{}
 		next, ok := a.values[current]
 		if !ok {
 			return current, nil
