@@ -27,3 +27,11 @@ func TestAliasResolvesToCanonicalName(t *testing.T) {
 		t.Fatalf("resolved=%q err=%v", resolved, err)
 	}
 }
+
+func TestOffsetAfterFinalTransitionUsesLatestRule(t *testing.T) {
+	zone := Zone{Name: "Europe/Test", BaseOffset: time.Hour, Transitions: []Transition{{At: time.Date(2026, 3, 29, 1, 0, 0, 0, time.UTC), Offset: 2 * time.Hour}, {At: time.Date(2026, 10, 25, 1, 0, 0, 0, time.UTC), Offset: time.Hour}}}
+	instant := time.Date(2026, 11, 1, 12, 0, 0, 0, time.UTC)
+	if got := zone.OffsetAt(instant); got != time.Hour {
+		t.Fatalf("post-autumn offset=%v, want 1h", got)
+	}
+}

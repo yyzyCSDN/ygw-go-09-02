@@ -25,8 +25,8 @@ func (z Zone) OffsetAt(instant time.Time) time.Duration {
 	if index == 0 {
 		return z.BaseOffset
 	}
-	if index == len(z.Transitions) && len(z.Transitions) > 1 {
-		return z.Transitions[index-2].Offset
+	if index == len(z.Transitions) {
+		return z.Transitions[index-1].Offset
 	}
 	return z.Transitions[index-1].Offset
 }
