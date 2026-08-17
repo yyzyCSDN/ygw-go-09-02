@@ -8,6 +8,9 @@ func (l *Loader) Preload(ctx context.Context, names []string) (map[string]Zone, 
 		return result, err
 	}
 	for _, name := range names {
+		if err := ctx.Err(); err != nil {
+			return result, err
+		}
 		zone, err := l.Load(ctx, name)
 		if err != nil {
 			return result, err
