@@ -2,6 +2,7 @@ package zoneloader
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 )
@@ -23,5 +24,17 @@ func TestLoaderCachesAndConvertsAppointment(t *testing.T) {
 	}
 	if loader.Metrics().CacheHits != 1 {
 		t.Fatal("cache hit not recorded")
+	}
+}
+
+func TestMalformedZoneIsNotCachedAsUTC(t *testing.T) {
+	source := NewMemorySource(map[string]string{"Europe/Broken": "base=not-an-offset\n"})
+	loader := NewLoader(source)
+	zone, err := loader.Load(context.Background(), "Europe/Broken")
+	if err == nil || !errors.Is(err, ErrInvalidZone) || zone.Name != "" {
+		t.Fatalf("malformed zone resolved as %#v with err=%v", zone, err)
+	}
+	if _, err := loader.Load(context.Background(), "Europe/Broken"); err == nil {
+		t.Fatal("second malformed load unexpectedly succeeded")
 	}
 }
